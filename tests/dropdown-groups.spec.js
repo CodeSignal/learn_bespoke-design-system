@@ -303,6 +303,78 @@ for (const colorScheme of ['light', 'dark']) {
       expect(divider).toEqual({ role: 'presentation', height: 9, ruleHeight: 1, hasColor: true });
     });
 
+    test('headings follow the design spec: 13px medium, in the light body colour', async ({ page }) => {
+      const heading = await page
+        .locator(`${GROUPED} .dropdown-menu-group-label`)
+        .first()
+        .evaluate((el) => {
+          const style = getComputedStyle(el);
+          const probe = document.createElement('span');
+          probe.style.color = 'var(--Colors-Text-Body-Light)';
+          el.appendChild(probe);
+          const expectedColor = getComputedStyle(probe).color;
+          probe.remove();
+          return {
+            fontSize: style.fontSize,
+            fontWeight: style.fontWeight,
+            usesLightBodyColor: style.color === expectedColor,
+          };
+        });
+      expect(heading).toEqual({ fontSize: '13px', fontWeight: '500', usesLightBodyColor: true });
+    });
+
+    test('hover and selected options use the control tokens', async ({ page }) => {
+      await page.locator(`${GROUPED} .dropdown-toggle`).click();
+      await page.locator(`${GROUPED} [role="option"][data-value="claude-sonnet-5-5"]`).click();
+      await page.locator(`${GROUPED} .dropdown-toggle`).click();
+
+      const tokenColor = (token) =>
+        page.evaluate((name) => {
+          const probe = document.createElement('span');
+          probe.style.backgroundColor = `var(${name})`;
+          document.body.appendChild(probe);
+          const color = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return color;
+        }, token);
+      const background = (value) =>
+        page
+          .locator(`${GROUPED} [role="option"][data-value="${value}"]`)
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+
+      // Wait out the 0.15s background transition before reading colours.
+      await page.locator(`${GROUPED} [role="option"][data-value="gpt-6.2-sol"]`).hover();
+      await expect
+        .poll(() => background('gpt-6.2-sol'))
+        .toBe(await tokenColor('--Colors-Control-Neutral-Subtle'));
+      await expect
+        .poll(() => background('claude-sonnet-5-5'))
+        .toBe(await tokenColor('--Colors-Control-Primary-Subtle'));
+    });
+
+    test('the focus ring shows for keyboard focus only', async ({ page }) => {
+      const outlineOfFocused = () =>
+        page.evaluate(() => {
+          const style = getComputedStyle(document.activeElement);
+          return {
+            isOption: document.activeElement.getAttribute('role') === 'option',
+            ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
+          };
+        });
+
+      // Mouse: opening the menu moves focus to an option, without a ring.
+      await page.locator(`${GROUPED} .dropdown-toggle`).click();
+      expect(await outlineOfFocused()).toEqual({ isOption: true, ring: false });
+      await page.keyboard.press('Escape');
+
+      // Keyboard: the focused option shows the ring.
+      await page.locator(`${GROUPED} .dropdown-toggle`).focus();
+      await page.keyboard.press('ArrowDown');
+      expect(await outlineOfFocused()).toEqual({ isOption: true, ring: true });
+      await page.keyboard.press('ArrowDown');
+      expect(await outlineOfFocused()).toEqual({ isOption: true, ring: true });
+    });
+
     test('headings are written in sentence case, not uppercased', async ({ page }) => {
       const transform = await page
         .locator(`${GROUPED} .dropdown-menu-group-label`)

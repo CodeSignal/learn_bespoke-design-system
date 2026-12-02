@@ -223,7 +223,7 @@ class Dropdown {
     group.setAttribute('aria-labelledby', labelId);
 
     const label = document.createElement('div');
-    label.className = 'dropdown-menu-group-label body-xsmall';
+    label.className = 'dropdown-menu-group-label body-xxsmall';
     label.id = labelId;
     label.setAttribute('role', 'presentation');
     label.textContent = name;
