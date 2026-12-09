@@ -12,7 +12,9 @@ test.describe('icons survive forced colors', () => {
         'beforeend',
         `<button id="enabled-button"><span class="icon icon-eraser"></span></button>
          <button id="disabled-button" disabled><span class="icon icon-eraser"></span></button>
-         <a id="link" href="#"><span class="icon icon-jobs icon-primary"></span></a>`,
+         <a id="link" href="#"><span class="icon icon-jobs icon-primary"></span></a>
+         <style>#override .icon::before { background-color: orange; }</style>
+         <span id="override"><span class="icon icon-jobs"></span></span>`,
       );
     });
   });
@@ -23,6 +25,7 @@ test.describe('icons survive forced colors', () => {
     { name: 'icon in a button', selector: '#enabled-button .icon' },
     { name: 'icon in a disabled button', selector: '#disabled-button .icon' },
     { name: 'variant icon in a link', selector: '#link .icon' },
+    { name: 'icon with an overridden fill', selector: '#override .icon' },
   ]) {
     test(`${name} is drawn in its forced text color`, async ({ page }) => {
       const state = await page.evaluate((sel) => {

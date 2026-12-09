@@ -108,16 +108,11 @@
     background-color: var(--Colors-Base-Accent-Yellow-600);
 }
 
-/* Forced colors repaints the masked fill in Canvas, which hides every icon. */
+/* Forced colors repaints the masked fill in Canvas, which hides the icon. */
 @media (forced-colors: active) {
-    .icon::before,
-    .icon.icon-primary::before,
-    .icon.icon-secondary::before,
-    .icon.icon-success::before,
-    .icon.icon-danger::before,
-    .icon.icon-warning::before {
+    .icon::before {
         forced-color-adjust: preserve-parent-color;
-        background-color: currentColor;
+        background-color: currentColor !important;
     }
 }
 
