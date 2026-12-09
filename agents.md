@@ -614,6 +614,7 @@ Use `.icon-[name]` where `[name]` is derived from SVG filename (e.g., `Icon=Acad
 - `.icon-success`: Success green color
 - `.icon-danger`: Danger red color
 - `.icon-warning`: Warning yellow color
+- Forced colors mode: icons ignore color classes and custom colors, and take the surrounding system text color (e.g. `ButtonText`, `GrayText` when disabled)
 
 **Implementation Note:**
 Icons use `mask-image` with `background-color` for color control. SVGs in data URIs use black fills (black = visible in mask).
