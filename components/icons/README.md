@@ -48,6 +48,8 @@ Icons use `currentColor` by default, meaning they will take the text color of th
 - `.icon-danger` or `.icon.icon-danger`: Danger red color
 - `.icon-warning` or `.icon.icon-warning`: Warning yellow color
 
+In forced colors mode (Windows contrast themes), icons ignore these classes and custom colors. They take the surrounding system text color, such as `ButtonText` in a button or `GrayText` in a disabled one.
+
 ## HTML Example
 
 ```html
